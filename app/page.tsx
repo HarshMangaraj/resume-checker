@@ -6,6 +6,7 @@ export default function Home() {
   const [job, setJob] = useState("");
   const [result, setResult] = useState<any>(null);
   const [improved, setImproved] = useState("");
+  const [loading, setLoading] = useState(false);
 
   async function improveResume() {
     setImproved("Working on it...");
@@ -19,12 +20,14 @@ export default function Home() {
   }
 
   async function checkResume() {
+    setLoading(true);
     const res = await fetch("/api/check", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ resume, job }),
     });
     setResult(await res.json());
+    setLoading(false);
   }
 
   return (
@@ -42,7 +45,7 @@ export default function Home() {
         value={job}
         onChange={(e) => setJob(e.target.value)}
       />
-      <button onClick={checkResume} className="bg-black text-white px-4 py-2">Check my resume</button>
+      <button onClick={checkResume} className="bg-black text-white px-4 py-2" disabled={loading}>{loading ? "Checking..." : "Check my resume"}</button>
 
       {result && (
         <div className="mt-4">
